@@ -110,7 +110,15 @@ export const Link = defineComponent({
         // States
         const resolvedUrl = computed(() => {
             if (props.page && props.page.trim().length) {
-                return october.page(props.page.trim(), props.params, props.persistence);
+                const page = props.page.trim();
+                const url = october.page(page, props.params, props.persistence);
+
+                if (!url) {
+                    console.warn(`[LAIKA] Unable to resolve October page "${page}".`);
+                    return "#";
+                } else {
+                    return url;
+                }
             }
 
             const raw = (props.link ?? "").trim();
@@ -120,7 +128,12 @@ export const Link = defineComponent({
 
             return raw.startsWith('http') ? raw : october.app(normalizeRelative(raw));
         });
+        const isUnresolved = computed(() => Boolean(props.page?.trim()) && resolvedUrl.value === "#");
         const isExternal = computed(() => {
+            if (isUnresolved.value) {
+                return false;
+            }
+
             if (props.target === "_blank") {
                 return true;
             } else {
@@ -134,6 +147,10 @@ export const Link = defineComponent({
          * @returns 
          */
         function onVisit(ev: MouseEvent) {
+            if (isUnresolved.value) {
+                ev.preventDefault();
+                return;
+            }
             if (isExternal.value) {
                 return;
             }
@@ -153,8 +170,13 @@ export const Link = defineComponent({
                 ...attrs,
                 href: resolvedUrl.value,
                 target: props.target,
+                "aria-disabled": isUnresolved.value || undefined,
             };
-            if (!isExternal.value) {
+            if (isUnresolved.value) {
+                customProps.onClick = (event: MouseEvent) => {
+                    event.preventDefault();
+                };
+            } else if (!isExternal.value) {
                 customProps.onClick = (event: MouseEvent) => {
                     event.preventDefault();
                     onVisit(event);
