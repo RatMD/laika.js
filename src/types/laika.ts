@@ -13,13 +13,16 @@ export interface ThemeObject<ThemeOptions extends Props = Props> {
 }
 
 export interface SiteObject {
+    id: number | string | null;
     name: string;
     code: string;
     url: string;
     prefix: string;
     theme: string;
     locale: string;
+    fallbackLocale: string;
     timezone: string;
+    contextToken: string | null;
 }
 
 export type FlashTypes = 'info' | 'error' | 'success' | 'warning';

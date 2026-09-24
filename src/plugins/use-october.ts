@@ -153,7 +153,7 @@ export function createOctober(
     router: LaikaRouter,
     applyPayload: (payload: Partial<LaikaPayload>, only: string[]) => Promise<void> | void,
 ): OctoberAPI {
-    const placeholders = reactive({});
+    const placeholders = reactive<Record<string, unknown>>({});
 
     /**
      * 
@@ -264,7 +264,8 @@ export function createOctober(
             return path;
         } else {
             const runtime = requireRuntime();
-            return app(`/x-laika/resolve?path=${btoa(path)}&theme=${runtime.payload?.page?.theme || '0'}`);
+            const context = runtime.payload?.site?.contextToken;
+            return app(`/x-laika/resolve?path=${encodeURIComponent(btoa(path))}&context=${encodeURIComponent(context ?? '')}`);
         }
     }
 
@@ -483,7 +484,7 @@ export function createOctober(
      * @param defaultValue 
      * @returns 
      */
-    function placeholder(name: string, defaultValue: any = null): unknown {
+    function placeholder(name: string, defaultValue: unknown = null): unknown {
         const runtime = requireRuntime();
         if (name in (runtime.payload?.page?.placeholders || {})) {
             return (runtime.payload?.page?.placeholders || {})[name];
@@ -510,7 +511,7 @@ export function createOctober(
      * @param value 
      * @returns 
      */
-    function setPlaceholder(name: string, value: any): undefined {
+    function setPlaceholder(name: string, value: unknown): undefined {
         placeholders[name] = value;
     }
 

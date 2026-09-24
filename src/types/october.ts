@@ -88,9 +88,9 @@ export interface OctoberAPI {
     currency(value: string | number, options?: CurrencyOptions): string;
     trans(key: string, replacements?: Record<string, unknown>): string;
     transChoice(key: string, number: number, replacements?: Record<string, unknown>): string;
-    placeholder(name: string, defaultValue?: string): any;
+    placeholder(name: string, defaultValue?: unknown): unknown;
     hasPlaceholder(name: string): boolean;
-    setPlaceholder(name: string, value: any): undefined;
+    setPlaceholder(name: string, value: unknown): undefined;
 
     request<T = Record<string, unknown>>(handler: string, options?: OctoberRequestOptions): Promise<OctoberRequestResult<T>>;
     renderPartial(name: string, parameters?: Record<string, unknown>): Promise<string>;
