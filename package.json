@@ -35,10 +35,19 @@
         }
     },
     "files": [
-        "dist"
+        "dist/laika.mjs",
+        "dist/laika.cjs",
+        "dist/laika.js",
+        "dist/vite.mjs",
+        "dist/laika.d.ts",
+        "dist/vite.d.ts",
+        "dist/laika.mjs.map",
+        "dist/laika.cjs.map",
+        "dist/laika.js.map",
+        "dist/vite.mjs.map"
     ],
     "scripts": {
-        "build": "rimraf dist && rollup -c",
+        "build": "rollup -c",
         "watch": "rollup -c -w",
         "type-check": "tsc --noEmit -p tsconfig.json --composite false",
         "prepare": "npm run build"
@@ -50,7 +59,6 @@
         "@rollup/plugin-typescript": "^12.3.0",
         "@types/node": "^24.8.0",
         "@vue/runtime-core": "^3.5.27",
-        "rimraf": "^6.1.2",
         "rollup": "^4.53.3",
         "rollup-plugin-dts": "^6.2.3",
         "tslib": "^2.8.1",
