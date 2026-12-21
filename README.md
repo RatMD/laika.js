@@ -5,8 +5,14 @@ laika.js connects your Vue 3 theme to October CMS through [RatMD.Laika](https://
 The plugin prepares the page data on the server. In the browser, laika.js mounts Vue, passes the
 data to your components and handles navigation between pages.
 
+Visit [laika.works](laika.works) for more details.
+
+- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (OctoberCMS Plugin) 
+- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) 
+- [RatMD.Laika](https://github.com/RatMD/laika-theme) (OctoberCMS Demo Template) 
+
 > [!CAUTION]
-> Laika is experimental. Check for breaking changes before upgrading.
+> The Laika project is still experimental. Check for breaking changes before upgrading.
 
 ## Features
 
@@ -19,7 +25,7 @@ data to your components and handles navigation between pages.
 ## Requirements
 
 - Vue 3.5+
-- October CMS 4.2+ (Recommended: 4.4+), using PP 8.4+ with RatMD.Laika.
+- October CMS 4.2+ (Recommended: 4.4+), using PHP 8.4+ with RatMD.Laika.
 - Development: node.js 24+, with npm, vite and `@vitejs/plugin-vue`.
 
 ## Installation
