@@ -17,3 +17,4 @@ export { useRouter } from './plugins/use-router';
 export { getProgressBar } from './plugins/get-progress-bar';
 export { useLaika, usePayload, useSite, usePage, useShared, useTheme, plugin as laikaPlugin } from './app';
 export { createLaikaApp } from './laika';
+export { resolvePages, resolveLayouts } from './resolvers';

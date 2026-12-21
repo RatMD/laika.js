@@ -64,6 +64,8 @@ export interface LaikaPayload<PageProps extends Props = Props, SharedProps exten
 export interface LaikaAppComponentProps<PageProps extends Props = Props, SharedProps extends Props = Props, ThemeOptions extends Props = Props> {
     initialPayload: LaikaPayload<PageProps, SharedProps, ThemeOptions>;
     initialComponent?: DefineComponent;
+    initialLayout?: DefineComponent | null;
+    resolveLayout?: ResolveCallback;
     resolveComponent: ResolveCallback;
     title?: ResolveTitle;
 }
@@ -95,6 +97,7 @@ export interface LaikaSetup<PageProps extends Props = Props, SharedProps extends
 export interface LaikaOptions<PageProps extends Props = Props, SharedProps extends Props = Props, ThemeOptions extends Props = Props> {
     title?: (title: string) => string;
     resolve: (name: string) => ResolveResult;
+    resolveLayout?: ResolveCallback;
     setup: (options: LaikaSetup<PageProps, SharedProps, ThemeOptions>) => App;
     rootId?: string;
     onError?: (err: unknown) => void;

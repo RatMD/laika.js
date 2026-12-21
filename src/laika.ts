@@ -1,4 +1,5 @@
 import "./larajax";
+import { automaticLayout } from "./resolvers";
 
 import type { DefineComponent } from "vue";
 import type { LaikaAppComponentProps, LaikaOptions, LaikaPayload, Props } from "./types";
@@ -41,6 +42,10 @@ export async function createLaikaApp<PageProps extends Props = Props, SharedProp
     const props: LaikaAppComponentProps<PageProps, SharedProps, ThemeOptions> = {
         initialPayload: payload,
         initialComponent,
+        ...(options.resolveLayout ? {
+            initialLayout: await automaticLayout(initialComponent, payload.page.layout, options.resolveLayout),
+            resolveLayout: options.resolveLayout,
+        } : {}),
         resolveComponent: options.resolve,
         ...(options.title ? { title: options.title } : {}),
     };

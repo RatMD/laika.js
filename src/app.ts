@@ -21,7 +21,6 @@ import {
     defineComponent,
     h,
     markRaw,
-    reactive,
     ref,
     shallowRef,
     Fragment,
@@ -32,11 +31,19 @@ import { getProgressBar } from "./plugins/get-progress-bar";
 import { getByPath, parseOnlyHeader, setByPath, unwrapModule } from "./utils";
 import { createRouter, provideRouter } from "./plugins/use-router";
 import { useComponent } from "./plugins/use-component";
+import { automaticLayout } from "./resolvers";
 import { payload } from "./state";
 
 // States
-const component = shallowRef<DefineComponent>();
-const layout = shallowRef<any>(null);
+const component = shallowRef<ResolvedComponent>();
+const cmsLayout = shallowRef<DefineComponent | null>(null);
+let layoutResolver: ((name: string) => ResolveResult) | undefined;
+const layoutOverride = shallowRef<ResolvedComponent['layout']>();
+const layout = computed(() => {
+    if (layoutOverride.value !== undefined) return layoutOverride.value;
+    const explicit = component.value?.layout;
+    return explicit === undefined ? cmsLayout.value : explicit;
+});
 const key = ref<number | undefined>(undefined);
 
 // Runtime
@@ -48,7 +55,7 @@ const runtime: LaikaRuntime = {
     title: (title: string) => title,
     resolver: () => { throw new Error('not implemented') },
     getLayout: () => layout.value,
-    setLayout: (next: any) => { layout.value = next; },
+    setLayout: (next: any) => { layoutOverride.value = next ?? undefined; },
 };
 
 // Extensions
@@ -74,6 +81,8 @@ export const App: LaikaAppComponent = defineComponent({
             type: Object as PropType<DefineComponent>,
             required: false,
         },
+        initialLayout: Object as PropType<DefineComponent | null>,
+        resolveLayout: Function as PropType<(name: string) => ResolveResult>,
         resolveComponent: {
             type: Function as PropType<(name: string) => ResolveResult>,
             required: true,
@@ -90,8 +99,11 @@ export const App: LaikaAppComponent = defineComponent({
      * @param props
      * @returns
      */
-    setup({ initialPayload, initialComponent, resolveComponent, title: titleCallback }) {
+    setup({ initialPayload, initialComponent, initialLayout, resolveLayout, resolveComponent, title: titleCallback }) {
         payload.value = initialPayload;
+        layoutOverride.value = undefined;
+        layoutResolver = resolveLayout;
+        cmsLayout.value = initialLayout ?? null;
         key.value = void 0;
 
         // Set
@@ -99,7 +111,11 @@ export const App: LaikaAppComponent = defineComponent({
         if (!component.value) {
             Promise
                 .resolve(resolveComponent(initialPayload.page.component))
-                .then(mod => { component.value = markRaw(unwrapModule<ResolvedComponent>(mod)) })
+                .then(async mod => {
+                    const page = unwrapModule<ResolvedComponent>(mod);
+                    cmsLayout.value = await automaticLayout(page, initialPayload.page.layout, resolveLayout);
+                    component.value = markRaw(page);
+                })
                 .catch(console.error);
         }
         runtime.title = titleCallback ?? runtime.title;
@@ -122,16 +138,10 @@ export const App: LaikaAppComponent = defineComponent({
             const props = payload.value.page.props ?? {};
             const child = h(component.value, { ...(props as any), key: key.value });
 
-            // Handle Component Layout
-            if (layout.value) {
-                component.value.layout = layout.value;
-                layout.value = null;
-            }
-
             // Get User Component
             let userComponent: VNode;
 
-            const childLayout = component.value.layout;
+            const childLayout = layout.value;
             if (!childLayout) {
                 userComponent = child;
             } else if (typeof childLayout === "function") {
@@ -210,7 +220,7 @@ export const plugin: LaikaVuePlugin = {
                 progress.done();
                 await self.onRouterSuccess(request, response);
             },
-            onFailure: async (request, response) => { 
+            onFailure: async (_error, request, response) => {
                 progress.fail();
                 await self.onRouterFailure(request, response);
             }
@@ -308,17 +318,21 @@ export const plugin: LaikaVuePlugin = {
      * @param only 
      */
     async swap(nextPayload: LaikaPayload, preserveState?: boolean, only?: string[]) {
-        if ('page' in nextPayload && nextPayload.page?.component) {
-            const mod = await runtime.resolver(nextPayload.page.component);
-            component.value = markRaw(unwrapModule<ResolvedComponent>(mod));
-        }
+        const current = payload.value;
+        const next = only?.length && current ? this.patch(current, nextPayload, only) : nextPayload;
+        const pageChanged = !!nextPayload.page?.component && (!only?.length || next.page.component !== current?.page.component);
+        const page = pageChanged
+            ? unwrapModule<ResolvedComponent>(await runtime.resolver(next.page.component))
+            : component.value;
 
-        // Patch Payload
-        if (only && only.length && payload.value) {
-            payload.value = this.patch(payload.value, nextPayload, only);
-        } else {
-            payload.value = nextPayload;
+        // Commit the page and its layout together. Prop-only patches keep the current layout.
+        if (page && (pageChanged || next.page?.layout !== current?.page?.layout)) {
+            const resolved = await automaticLayout(page, next.page?.layout, layoutResolver);
+            layoutOverride.value = undefined;
+            cmsLayout.value = resolved;
+            component.value = markRaw(page);
         }
+        payload.value = next;
 
         // Set body class
         if ('page' in nextPayload && nextPayload.page) {
@@ -331,10 +345,14 @@ export const plugin: LaikaVuePlugin = {
             }
 
             const currLayout = document.body.dataset.layout;
-            const nextLayout = (nextPayload.page.layout || '').trim().toLowerCase();
-            if (currLayout !== nextLayout && nextLayout !== '') {
-                document.body.classList.remove(`layout-${currLayout}`);
-                document.body.classList.add(`layout-${nextLayout}`);
+            const nextLayout = (next.page?.layout || '').trim().toLowerCase();
+            if (currLayout !== nextLayout) {
+                if (currLayout) {
+                    document.body.classList.remove(`layout-${currLayout}`);
+                }
+                if (nextLayout) {
+                    document.body.classList.add(`layout-${nextLayout}`);
+                }
                 document.body.dataset.layout = nextLayout;
             }
 
