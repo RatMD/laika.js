@@ -1,6 +1,6 @@
 {
     "name": "@rat.md/laika",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "The Vue3 frontend companion to RatMD.Laika, handling page resolution, layouts, navigation and AJAX integration with OctoberCMS.",
     "keywords": [
         "octobercms"
@@ -53,6 +53,9 @@
         "test": "vitest run",
         "type-check": "tsc --noEmit -p tsconfig.json --composite false",
         "prepack": "npm run build"
+    },
+    "peerDependencies": {
+        "vue": "^3.5.0"
     },
     "devDependencies": {
         "@types/node": "^24.8.0",
