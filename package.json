@@ -1,7 +1,7 @@
 {
     "name": "@rat.md/laika",
     "version": "0.1.2",
-    "description": "LAIKA is an Inertia-inspired Vue/Vite adapter which lets you build your entire OctoberCMS theme in Vue while still using everything October provides (This package provides the related Vue / Vite libraries).",
+    "description": "The Vue3 frontend companion to RatMD.Laika, handling page resolution, layouts, navigation and AJAX integration with OctoberCMS.",
     "keywords": [
         "octobercms"
     ],
