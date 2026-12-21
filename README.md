@@ -1,128 +1,88 @@
-LAIKA for Vue and Vite
-======================
+@rat.md/laika - A Vue3 Bridge for OctoberCMS
+============================================
+
+laika.js connects your Vue 3 theme to October CMS through [RatMD.Laika](https://github.com/RatMD/laika-plugin).
+The plugin prepares the page data on the server. In the browser, laika.js mounts Vue, passes the
+data to your components and handles navigation between pages.
 
 > [!CAUTION]
-> LAIKA is currently experimental. APIs may change before a stable release.
+> Laika is experimental. Check for breaking changes before upgrading.
 
-**LAIKA** is an Inertia-inspired Vue and Vite adapter for October CMS. It lets you build an October
-CMS theme with Vue while continuing to use October components, partials, content blocks, snippets,
-AJAX handlers, and other CMS features.
+## Features
 
-This package provides the browser runtime, Vue components, composables, TypeScript declarations,
-and Vite integration. It is designed to be used with the
-[LAIKA plugin for October CMS](https://github.com/RatMD/laika-plugin).
+- Mount your **Vue application** with the page data supplied by October CMS.
+- Resolve **pages and layouts** from Vite glob imports.
+- Navigate with **`<Link>`** and display progress without reloading the whole document.
+- Read **reactive page and site data** with `usePage()` and `useSite()`.
+- Use the **Vite plugin** to extract translation keys and strip server-side blocks from Vue files.
 
 ## Requirements
 
-- PHP 8.4+
-- October CMS 4.2+
-- Vue 3
-- Vite
-- [LAIKA plugin](https://github.com/RatMD/laika-plugin)
+- Vue 3.5+
+- October CMS 4.2+ (Recommended: 4.4+), using PP 8.4+ with RatMD.Laika.
+- Development: node.js 24+, with npm, vite and `@vitejs/plugin-vue`.
 
 ## Installation
 
-Install the JavaScript package from npm:
+Install [RatMD.Laika](https://github.com/RatMD/laika-plugin#installation) in your October CMS project.
+From your theme directory, install the published npm package and Vue:
 
 ```sh
-npm install @rat.md/laika
+npm install @rat.md/laika vue@^3.5
 ```
 
-Install and configure the companion October CMS plugin separately:
+If you are starting from scratch, follow [Create your first theme](https://laika.works/docs/first-theme)
+to configure Vite's entry point, asset paths and manifest.
 
-```sh
-php artisan plugin:install RatMD.Laika
-```
+## Usage
 
-## Vite Configuration
-
-Add the LAIKA plugin to your Vite configuration:
+In `vite.config.ts`, register Laika before Vue so the compiler receives only the frontend code:
 
 ```ts
-import vue from '@vitejs/plugin-vue';
 import laika from '@rat.md/laika/vite';
+import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
-        laika(),
-        vue(),
+        laika(), 
+        vue()
     ],
 });
 ```
 
-The Vite integration extracts translation keys and removes server-side `<october>` and `<php>`
-blocks from Vue components during frontend compilation.
-
-## Creating the Vue Application
-
-In `resources/theme.ts`, point the resolvers at the theme's pages and layouts:
+In `resources/theme.ts`, tell Laika where to find the theme's pages and layouts:
 
 ```ts
 import { createApp, h } from 'vue';
-import { createLaikaApp, resolvePages, resolveLayouts } from '@rat.md/laika';
+import { createLaikaApp, resolveLayouts, resolvePages } from '@rat.md/laika';
 
 createLaikaApp({
     resolve: resolvePages(import.meta.glob('../pages/**/*.vue')),
     resolveLayout: resolveLayouts(import.meta.glob('../layouts/**/*.vue')),
-
-    setup({ App, root, props, plugin }) {
-        const app = createApp({
-            render: () => h(App, props),
-        });
-
+    setup({ App, props, plugin, root }) {
+        const app = createApp({ render: () => h(App, props) });
         app.use(plugin);
         app.mount(root);
-
         return app;
     },
 });
 ```
 
-By default, LAIKA mounts the application on the first element matching `.app`. A different selector
-can be supplied using the `rootId` option.
+Set `layout = "Home.vue"` in a page's `<october>` block. Laika renders the page in the
+default slot of `layouts/Home.vue`. Use `defineOptions({ layout: false })` to skip it.
 
-## Automatic Vue layouts
+If your installed version does not export the resolver helpers, use the
+[single-page example](https://laika.works/docs/first-theme#using-the-0-1-2-package).
 
-With `resolveLayout` configured, a page only needs `layout = "Home.vue"` in its
-`<october>` block. On first render and subsequent visits Laika resolves the CMS
-layout ID from `page.layout` and passes the page through the layout's default slot.
-A page with no layout ID renders on its own. Without the optional resolver,
-existing manual layouts continue to work.
+## Documentation
 
-- `defineOptions({ layout: CustomLayout })` overrides the CMS choice in Vue.
-- `defineOptions({ layout: [Outer, Inner] })` nests layouts, outermost first.
-- `defineOptions({ layout: false })` renders just the Vue page.
+See [Getting started with laika.js](https://laika.works/docs/frontend/getting-started)
+and [Vue layouts](https://laika.works/docs/backend/templating/layouts).
 
-Both helpers accept lazy and eager Vite globs. Matching ignores case and the
-`.vue` extension. October maps `account/Home.vue` to the layout ID `account-Home`.
-Avoid a second file called `account-Home.vue` with that same ID. Missing and
-ambiguous matches throw an error. You can also supply your own resolver callbacks.
+## Testing
 
-The initial HTML document is a separate October CMS layout. To customise it,
-use `layouts/vue-layout.htm` or `layouts/vue.htm`. Local files take precedence
-over inherited files. Keep `{% laikaHead %}`, `{% vite(['resources/theme.ts']) %}`
-and `{% laika %}` in the shell.
-
-## Public API
-
-The main `@rat.md/laika` entry point exports:
-
-- `createLaikaApp` for application bootstrapping
-- `resolvePages` and `resolveLayouts` for Vite glob resolution
-- `useLaika`, `usePayload`, `useSite`, `usePage`, `useShared`, and `useTheme`
-- `useRouter`, `useOctober`, `useComponent`, and `useOctoberFilter`
-- `Head`, `Link`, `Flash`, `ProgressBar`, and other LAIKA Vue components
-- TypeScript declarations for payloads, routing, October components, and application configuration
-
-The `@rat.md/laika/vite` entry point exports the LAIKA Vite plugin.
-
-## Demo
-
-See the [LAIKA demo theme](https://github.com/RatMD/laika-demo-theme) for a complete October CMS
-theme built with Vue and Vite.
-
-## Development
+From a checkout of this repository, run:
 
 ```sh
 npm ci
@@ -130,22 +90,12 @@ npm run type-check
 npm test
 ```
 
-Use Node.js 24.11 or later in the 24.x series to match CI. `npm test` builds the package
-with Vite before running Vitest against the public entry points. Use `npm run build` for a
-single build or `npm run watch` to rebuild on changes.
+`npm test` builds the package with Vite, then runs Vitest against the public entry points.
+Use `npm run watch` to rebuild the library as you edit it.
 
-### Publishing
+## Copyright & License
 
-Configure GitHub Actions as a [trusted publisher](https://docs.npmjs.com/trusted-publishers/)
-for `@rat.md/laika` on npm using `RatMD/laika.js` and the workflow filename `npm.yml`.
-Publish a GitHub release with a tag matching the package version exactly (e.g. `0.1.2`).
-The workflow publishes the tested build to the public npm registry under `latest`.
+Published under the [MIT License](LICENSE.md). \
+Copyright © 2026 Sam <sam@rat.md> (https://rat.md)
 
-## Documentation
-
-The documentation can be found on [docs.laika.works](https://docs.laika.works).
-
-## License
-
-Copyright © 2025–2026 [rat.md](https://rat.md).  
-Published under the MIT License.
+Inspired by [Inertia](https://github.com/inertiajs).
