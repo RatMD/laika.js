@@ -78,9 +78,6 @@ createLaikaApp({
 Set `layout = "Home.vue"` in a page's `<october>` block. Laika renders the page in the
 default slot of `layouts/Home.vue`. Use `defineOptions({ layout: false })` to skip it.
 
-If your installed version does not export the resolver helpers, use the
-[single-page example](https://laika.works/docs/first-theme#using-the-0-1-2-package).
-
 ## Documentation
 
 See [Getting started with laika.js](https://laika.works/docs/frontend/getting-started)
