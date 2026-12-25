@@ -113,9 +113,9 @@ export interface LaikaOptions<PageProps extends Props = Props, SharedProps exten
 
 export interface LaikaVuePlugin extends ObjectPlugin<[config?: { root: HTMLElement; navigation?: LaikaNavigationOptions | undefined }]> {
     onRouterBefore(request: Request): void;
-    onRouterSuccess(request: Request, response: Response): void;
+    onRouterSuccess(request: Request, response: Response, commitHistory?: () => void): void;
     onRouterFailure(request: Request, response?: Response): void;
-    swap(nextPayload: LaikaPayload, preserveState?: boolean, only?: string[]): void;
+    swap(nextPayload: LaikaPayload, preserveState?: boolean, only?: string[], commitHistory?: () => void): void;
     patch(current: LaikaPayload, next: LaikaPayload, only: string[]): LaikaPayload;
 }
 

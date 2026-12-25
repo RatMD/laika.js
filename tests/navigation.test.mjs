@@ -57,7 +57,7 @@ function fixture(options = {}) {
     vi.stubGlobal('history', history);
     vi.stubGlobal('document', { getElementById: id => id === 'hello world' ? target : null, querySelector: () => null });
     vi.stubGlobal('requestAnimationFrame', callback => callback());
-    const visit = vi.fn(async () => {});
+    const visit = vi.fn(async (_url, _options, commitHistory) => commitHistory());
     const app = { onUnmount: callback => { app.dispose = callback; } };
     const router = withNavigation({ visit }, app, () => ({}), undefined, options);
     return { router, visit, app, target, initial: history.state };

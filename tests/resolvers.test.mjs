@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createRenderer, h } from 'vue';
 import { afterEach, describe, it, vi } from 'vitest';
-import { createLaikaApp, laikaPlugin, resolveLayouts, resolvePages, useLaika } from '@rat.md/laika';
+import { createLaikaApp, laikaPlugin, resolveLayouts, resolvePages, useLaika, useRouter } from '@rat.md/laika';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -63,6 +64,82 @@ async function createFixture({ component = 'Index', automatic = true } = {}) {
         runtime: useLaika(),
     };
 }
+
+it('exposes the destination in Vue setup only after the page and layout resolve', async () => {
+    mockBrowser('Index');
+    document.querySelector = () => new EventTarget();
+    Object.assign(document, { addEventListener() {}, removeEventListener() {} });
+
+    const location = new URL('https://example.test/');
+    Object.assign(window, { location, setInterval, clearInterval, setTimeout, removeEventListener() {} });
+
+    vi.stubGlobal('location', location);
+    const replaceState = function (state, _, url) {
+        this.state = state;
+        if (url) location.href = url;
+    };
+    vi.stubGlobal('history', { replaceState, pushState: vi.fn(replaceState) });
+
+    const seen = [];
+    const article = {
+        setup() {
+            seen.push(location.href);
+            return () => null;
+        },
+    };
+
+    // Vue traverses sibling nodes when it unmounts the root fragment.
+    const nodes = [];
+    const renderer = createRenderer({
+        createElement: () => ({}), createText: () => ({}), createComment: () => ({}),
+        insert(node, parent, anchor) {
+            node.parent = parent;
+            nodes.splice(anchor ? nodes.indexOf(anchor) : nodes.length, 0, node);
+        },
+        remove(node) { nodes.splice(nodes.indexOf(node), 1); },
+        patchProp() {},
+        parentNode: node => node.parent,
+        nextSibling: node => nodes[nodes.indexOf(node) + 1] ?? null,
+    });
+
+    const app = await createLaikaApp({
+        navigation: { scroll: false, focus: false },
+        resolve: async name => {
+            if (name === 'Missing') throw new Error('Page unavailable');
+            return name === 'Index' ? { render: () => null } : article;
+        },
+        resolveLayout: async name => {
+            if (name === 'Broken') throw new Error('Layout unavailable');
+            return { render() { return this.$slots.default(); } };
+        },
+        setup({ App, props, plugin }) {
+            const app = renderer.createApp({ render: () => h(App, props) });
+            app.use(plugin);
+            app.mount({});
+            return app;
+        },
+    });
+
+    const router = app.runWithContext(() => useRouter());
+    const response = (component, layout) => Response.json({ page: { component, layout, props: {} } });
+    vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce(response('Missing', 'Home'))
+        .mockResolvedValueOnce(response('Article', 'Broken'))
+        .mockResolvedValueOnce(response('Article', 'Home'))
+        .mockResolvedValueOnce(response('Article', 'Home')));
+    try {
+        await assert.rejects(router.get('/missing'), /Page unavailable/);
+        await assert.rejects(router.get('/broken'), /Layout unavailable/);
+        assert.equal(location.pathname, '/');
+        assert.equal(history.pushState.mock.calls.length, 0);
+        await router.get('/docs/first?q=vue#setup');
+        await router.get('/docs/second', { replace: true });
+        assert.deepEqual(seen, ['https://example.test/docs/first?q=vue#setup', 'https://example.test/docs/second']);
+        assert.equal(history.pushState.mock.calls.length, 1);
+    } finally {
+        app.unmount();
+    }
+});
 
 describe('Vite glob resolvers', () => {
     it('loads a lazy module only when its page is requested', async () => {

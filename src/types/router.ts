@@ -22,6 +22,6 @@ export type LaikaRouter = {
 
 export interface LaikaRouterHooks {
     onBefore(request: Request): void;
-    onSuccess(request: Request, response: Response): void;
+    onSuccess(request: Request, response: Response, commitHistory?: () => void): void;
     onFailure(error: unknown, request: Request, response?: Response): void;
 }

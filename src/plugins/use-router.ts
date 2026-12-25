@@ -93,7 +93,7 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
      * @param url 
      * @param options 
      */
-    async function visit(url: string, options: any = {}): Promise<void> {
+    async function visit(url: string, options: any = {}, commitHistory?: () => void): Promise<void> {
         const request: Request = prepare(url, options);
 
         // Handle Request
@@ -105,7 +105,7 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
             response = await fetch(request);
 
             // Hook
-            await hooks.onSuccess(request, response);
+            await hooks.onSuccess(request, response, commitHistory);
         } catch (err) {
             await hooks.onFailure(err, request, response);
             throw err;

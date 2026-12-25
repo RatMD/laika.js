@@ -98,7 +98,9 @@ function anchor(url: URL): HTMLElement | null {
  * @returns 
  */
 export function withNavigation(
-    router: LaikaRouter,
+    router: LaikaRouter & {
+        visit(url: string, options: LaikaVisitOptions, commitHistory: () => void): Promise<void>;
+    },
     app: App,
     runtime: () => LaikaRuntime,
     root?: HTMLElement,
@@ -153,7 +155,7 @@ export function withNavigation(
     }
 
     /**
-     * Serialize visits and commit history only after a successful payload swap.
+     * Serialize visits and commit history just before Vue receives the resolved page.
      * @param url 
      * @param visit 
      * @param restore 
@@ -174,34 +176,38 @@ export function withNavigation(
                 positions.set(entry, [window.scrollX, window.scrollY]);
             }
 
+            /**
+             * Keep failed requests out of history and expose the destination during setup().
+             */
+            function commitHistory(): void {
+                if (disposed) return;
+                if (restore !== undefined) {
+                    entry = restore;
+                } else if (history.state?.laikaEntry === entry) {
+                    if (visit.replace || current.href === url.href) {
+                        history.replaceState(history.state, '', url.href);
+                    } else {
+                        history.pushState({ laikaEntry: ++sequence }, '', url.href);
+                        entry = sequence;
+                    }
+                }
+                current = url;
+            }
+
             if (!fragment || preserve || visit.force) {
                 try {
-                    await router.visit(url.href, visit);
+                    await router.visit(url.href, visit, commitHistory);
                 } catch (error) {
                     if (error instanceof DocumentNavigation) {
                         return;
                     }
                     throw error;
                 }
+            } else {
+                commitHistory();
             }
 
-            if (disposed) {
-                return;
-            }
-
-            if (returning) {
-                entry = restore;
-            } else if (history.state?.laikaEntry === entry) {
-                if (visit.replace || current.href === url.href) {
-                    history.replaceState(history.state, '', url.href);
-                } else {
-                    entry = ++sequence;
-                    history.pushState({ laikaEntry: entry }, '', url.href);
-                }
-            }
-            current = url;
-            
-            if (!preserve) {
+            if (!disposed && !preserve) {
                 await position(url, returning ? positions.get(entry) : undefined);
             }
         });

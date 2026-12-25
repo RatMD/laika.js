@@ -214,9 +214,9 @@ export const plugin: LaikaVuePlugin = {
                 progress.start();
                 await self.onRouterBefore(request);
             },
-            onSuccess: async (request, response) => { 
+            onSuccess: async (request, response, commitHistory) => {
                 progress.done();
-                await self.onRouterSuccess(request, response);
+                await self.onRouterSuccess(request, response, commitHistory);
             },
             onFailure: async (_error, request, response) => {
                 progress.fail();
@@ -279,7 +279,7 @@ export const plugin: LaikaVuePlugin = {
      * @param request 
      * @param response 
      */
-    async onRouterSuccess(request, response) {
+    async onRouterSuccess(request, response, commitHistory) {
         // may add custom user hooks?
 
         if (response.status === 409) {
@@ -298,7 +298,7 @@ export const plugin: LaikaVuePlugin = {
         );
         const data = (await response.json()) as LaikaPayload;
         const preserveState = request.headers.get("X-Laika-Preserve-State") === "1";
-        await this.swap(data, preserveState, only);
+        await this.swap(data, preserveState, only, commitHistory);
     },
 
     /**
@@ -316,7 +316,7 @@ export const plugin: LaikaVuePlugin = {
      * @param preserveState 
      * @param only 
      */
-    async swap(nextPayload: LaikaPayload, preserveState?: boolean, only?: string[]) {
+    async swap(nextPayload: LaikaPayload, preserveState?: boolean, only?: string[], commitHistory?: () => void) {
         const current = payload.value;
         const next = only?.length && current ? this.patch(current, nextPayload, only) : nextPayload;
         const pageChanged = !!nextPayload.page?.component && (!only?.length || next.page.component !== current?.page.component);
@@ -324,9 +324,11 @@ export const plugin: LaikaVuePlugin = {
             ? unwrapModule<ResolvedComponent>(await runtime.resolver(next.page.component))
             : component.value;
 
-        // Commit the page and its layout together. Prop-only patches keep the current layout.
-        if (page && (pageChanged || next.page?.layout !== current?.page?.layout)) {
-            const resolved = await automaticLayout(page, next.page?.layout, layoutResolver);
+        // Resolve lazy imports before changing the URL, then publish the new page synchronously.
+        const updateLayout = page && (pageChanged || next.page?.layout !== current?.page?.layout);
+        const resolved = page && updateLayout ? await automaticLayout(page, next.page?.layout, layoutResolver) : null;
+        commitHistory?.();
+        if (page && updateLayout) {
             layoutOverride.value = undefined;
             cmsLayout.value = resolved;
             component.value = markRaw(page);
