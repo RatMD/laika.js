@@ -62,7 +62,7 @@
         "pretest": "npm run build",
         "test": "vitest run",
         "type-check": "tsc --noEmit -p tsconfig.json --composite false",
-        "prepack": "npm run build"
+        "prepare": "npm run build"
     },
     "peerDependencies": {
         "vue": "^3.5.0"
