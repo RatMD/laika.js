@@ -29,6 +29,7 @@ import { ProgressBar } from "./components/progress-bar";
 import { createOctober, provideOctober } from "./plugins/use-october";
 import { getProgressBar } from "./plugins/get-progress-bar";
 import { getByPath, parseOnlyHeader, setByPath, unwrapModule } from "./utils";
+import { DocumentNavigation, withNavigation } from "./navigation";
 import { createRouter, provideRouter } from "./plugins/use-router";
 import { useComponent } from "./plugins/use-component";
 import { automaticLayout } from "./resolvers";
@@ -126,9 +127,6 @@ export const App: LaikaAppComponent = defineComponent({
             document.title = (runtime.title ?? ((x) => x))(initialPayload.page.title) || '';
         }
 
-        // Popstate
-        window.addEventListener("popstate", () => window.location.reload());
-
         // Return
         return () => {
             if (!component.value || !payload.value) {
@@ -202,7 +200,7 @@ export const plugin: LaikaVuePlugin = {
      * Install Laika Plugin
      * @param app 
      */
-    install(app) {
+    install(app, config) {
         const self = this;
         const getRuntime = () => runtime;
         
@@ -225,6 +223,9 @@ export const plugin: LaikaVuePlugin = {
                 await self.onRouterFailure(request, response);
             }
         });
+        if (typeof window !== 'undefined') {
+            router = withNavigation(router, app, getRuntime, config?.root, config?.navigation);
+        }
         provideRouter(router, app);
 
         // install october plugin
@@ -283,15 +284,13 @@ export const plugin: LaikaVuePlugin = {
 
         if (response.status === 409) {
             const loc = response.headers.get("X-Laika-Location");
-            if (loc) {
-                window.location.assign(loc);
-            }
-            throw new Error("Laika redirect");
+            window.location.assign(loc || request.url);
+            throw new DocumentNavigation("Laika redirect");
         }
 
         if (!response.ok) {
             window.location.assign(request.url);
-            throw new Error("Navigation fallback");
+            throw new DocumentNavigation("Navigation fallback");
         }
 
         const only = parseOnlyHeader(

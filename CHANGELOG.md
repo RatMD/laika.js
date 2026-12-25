@@ -1,6 +1,12 @@
 LAIKA Package / Changelog
 =========================
 
+## Version 0.1.4 (Alpha)
+- Add: Configure automatic Vue link handling with navigation.interceptLinks in createLaikaApp().
+- Add: Restore Back and Forward visits, scroll offsets, fragment targets and keyboard focus.
+- Fix: Preserve modified clicks, downloads, external targets and October AJAX controls.
+- Fix: Commit history after successful GET visits and remove browser listeners on unmount.
+
 ## Version 0.1.3 (Alpha)
 - Add: Declare Vue ^3.5.0 as a peer dependency.
 - Add: `resolvePages()`, `resolveLayouts()` and automatic CMS layouts.

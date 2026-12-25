@@ -47,7 +47,7 @@ export interface OctoberPayload {
     themeBaseUrl: string;
     mediaBaseUrl: string;
     relativeLinks: boolean;
-    pages: Record<string, { pattern: string }>;
+    pages: Record<string, { pattern: string; vue?: boolean }>;
     currentParams: Record<string, string>;
     resizer: { mode: 'route' | 'controller'; basePath: string; };
     linkTypes?: Record<string, any>;

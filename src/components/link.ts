@@ -7,6 +7,8 @@ import {
     h,
 } from "vue";
 import { useOctober } from "../plugins/use-october";
+import { payload } from "../state";
+import { canFollow } from "../navigation";
 import { useRouter } from "../plugins/use-router";
 
 export type LinkTarget = "_self" | "_blank" | "_parent" | "_top" | (string & {});
@@ -126,42 +128,33 @@ export const Link = defineComponent({
                 return "#";
             }
 
-            return raw.startsWith('http') ? raw : october.app(normalizeRelative(raw));
+            return /^(?:[a-z][\w+.-]*:|\/\/|#|\?)/i.test(raw) ? raw : october.app(normalizeRelative(raw));
         });
         const isUnresolved = computed(() => Boolean(props.page?.trim()) && resolvedUrl.value === "#");
-        const isExternal = computed(() => {
-            if (isUnresolved.value) {
-                return false;
-            }
-
-            if (props.target === "_blank") {
-                return true;
-            } else {
-                return resolvedUrl.value.indexOf(`//${window.location.hostname}/`) < 0;
-            }
-        });
 
         /**
-         * Handle Visit
-         * @param ev
+         * Keep browser actions intact until the link is eligible for a router visit.
+         * @param event 
          * @returns 
          */
-        function onVisit(ev: MouseEvent) {
+        function onVisit(event: MouseEvent): void {
             if (isUnresolved.value) {
-                ev.preventDefault();
+                event.preventDefault();
                 return;
             }
-            if (isExternal.value) {
+
+            const link = event.currentTarget;
+            const page = props.page?.trim().toLowerCase();
+            if (page && payload.value?.october?.pages[page]?.vue === false) {
                 return;
             }
-            if (ev.button !== 0) {
-                return;
-            }
-            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) {
+            if (!(link instanceof HTMLAnchorElement) || !canFollow(event, link)) {
                 return;
             }
             
-            router.visit(resolvedUrl.value);
+            event.preventDefault();
+            const href = link.href;
+            void router.get(href).catch(() => window.location.assign(href));
         }
 
         // Render
@@ -172,17 +165,8 @@ export const Link = defineComponent({
                 target: props.target,
                 "aria-disabled": isUnresolved.value || undefined,
             };
-            if (isUnresolved.value) {
-                customProps.onClick = (event: MouseEvent) => {
-                    event.preventDefault();
-                };
-            } else if (!isExternal.value) {
-                customProps.onClick = (event: MouseEvent) => {
-                    event.preventDefault();
-                    onVisit(event);
-                };
-            }
-            
+            customProps.onClick = attrs.onClick ? [attrs.onClick, onVisit] : onVisit;
+
             const children = slots.default ? slots.default(customProps, attrs) : undefined;
             return h("a", customProps, children || void 0);
         };

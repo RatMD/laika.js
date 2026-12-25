@@ -62,7 +62,11 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
             headers.set('Content-Type', 'application/json');
         }
 
-        return new Request(url, {
+        const target = new URL(url, window.location.href);
+        if (target.origin !== window.location.origin) {
+            throw new Error("Laika requests must use the current origin.");
+        }
+        return new Request(target, {
             method: method.toUpperCase(),
             headers,
             body: method !== 'GET' ? JSON.stringify(data ?? {}) : null,
@@ -99,15 +103,6 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
 
             // Execute Request
             response = await fetch(request);
-
-            // Handle History
-            if (request.method === 'GET') {
-                if (options.replace) {
-                    history.replaceState({}, "", url);
-                } else {
-                    history.pushState({}, "", url);
-                }
-            }
 
             // Hook
             await hooks.onSuccess(request, response);

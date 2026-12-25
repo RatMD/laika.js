@@ -55,7 +55,11 @@ export async function createLaikaApp<PageProps extends Props = Props, SharedProp
         root,
         App,
         props,
-        plugin,
+        plugin: {
+            install(app) {
+                app.use(plugin, { root, navigation: options.navigation });
+            },
+        },
         payload,
     });
 }

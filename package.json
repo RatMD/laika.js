@@ -1,17 +1,28 @@
 {
     "name": "@rat.md/laika",
-    "version": "0.1.3",
+    "type": "module",
+    "version": "0.1.4",
     "description": "The Vue3 frontend companion to RatMD.Laika, handling page resolution, layouts, navigation and AJAX integration with OctoberCMS.",
     "keywords": [
-        "octobercms"
+        "october",
+        "octobercms",
+        "theme",
+        "template",
+        "laika"
     ],
-    "homepage": "https://github.com/ratmd/laika.js",
+    "homepage": "https://laika.works",
     "license": "MIT",
     "author": "Sam <sam@rat.md> (https://rat.md)",
     "bugs": {
-        "url": "https://www.github.com/ratmd/laika.js",
-        "email": "sam@pytes.net"
+        "url": "https://www.github.com/RatMD/laika.js/issues",
+        "email": "info@rat.md"
     },
+    "funding": [
+        {
+            "type": "buymeacoffee",
+            "url": "https://buymeacoff.ee/ratmd"
+        }
+    ],
     "repository": {
         "type": "git",
         "url": "git+https://github.com/RatMD/laika.js.git"
@@ -19,7 +30,6 @@
     "publishConfig": {
         "access": "public"
     },
-    "type": "module",
     "main": "./dist/laika.cjs",
     "module": "./dist/laika.mjs",
     "types": "./dist/laika.d.ts",

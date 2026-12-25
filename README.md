@@ -18,7 +18,8 @@ Visit [laika.works](laika.works) for more details.
 
 - Mount your **Vue application** with the page data supplied by October CMS.
 - Resolve **pages and layouts** from Vite glob imports.
-- Navigate with **`<Link>`** and display progress without reloading the whole document.
+- Navigate with **`<Link>`** or opt into automatic Vue links with `navigation.interceptLinks`.
+- Restore **history, scroll and focus** on Back and Forward. See [navigation options](https://laika.works/docs/frontend/runtime/router).
 - Read **reactive page and site data** with `usePage()` and `useSite()`.
 - Use the **Vite plugin** to extract translation keys and strip server-side blocks from Vue files.
 

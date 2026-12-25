@@ -94,16 +94,24 @@ export interface LaikaSetup<PageProps extends Props = Props, SharedProps extends
     plugin: LaikaPlugin;
 }
 
+export interface LaikaNavigationOptions {
+    interceptLinks?: boolean;
+    history?: 'spa' | 'reload';
+    scroll?: boolean;
+    focus?: boolean;
+}
+
 export interface LaikaOptions<PageProps extends Props = Props, SharedProps extends Props = Props, ThemeOptions extends Props = Props> {
     title?: (title: string) => string;
     resolve: (name: string) => ResolveResult;
     resolveLayout?: ResolveCallback;
     setup: (options: LaikaSetup<PageProps, SharedProps, ThemeOptions>) => App;
     rootId?: string;
+    navigation?: LaikaNavigationOptions;
     onError?: (err: unknown) => void;
 }
 
-export interface LaikaVuePlugin extends ObjectPlugin {
+export interface LaikaVuePlugin extends ObjectPlugin<[config?: { root: HTMLElement; navigation?: LaikaNavigationOptions | undefined }]> {
     onRouterBefore(request: Request): void;
     onRouterSuccess(request: Request, response: Response): void;
     onRouterFailure(request: Request, response?: Response): void;
