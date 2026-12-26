@@ -1,4 +1,4 @@
-[![LAIKA Logo](./.github/logo.png)](https://laika.works)
+[![LAIKA Logo](https://raw.githubusercontent.com/RatMD/laika.js/0.2.0/.github/logo.png)](https://laika.works)
 
 @rat.md/laika - A Vue3 Bridge for OctoberCMS
 ============================================

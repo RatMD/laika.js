@@ -33,7 +33,7 @@ import { DocumentNavigation, withNavigation } from "./navigation";
 import { createRouter, provideRouter } from "./plugins/use-router";
 import { useComponent } from "./plugins/use-component";
 import { automaticLayout } from "./resolvers";
-import { payload } from "./state";
+import { payload, placeholders } from "./state";
 
 // States
 const component = shallowRef<ResolvedComponent>();
@@ -101,6 +101,7 @@ export const App: LaikaAppComponent = defineComponent({
      * @returns
      */
     setup({ initialPayload, initialComponent, initialLayout, resolveLayout, resolveComponent, title: titleCallback }) {
+        placeholders.clear();
         payload.value = initialPayload;
         layoutOverride.value = undefined;
         layoutResolver = resolveLayout;
@@ -335,6 +336,9 @@ export const plugin: LaikaVuePlugin = {
         const updateLayout = page && (pageChanged || next.page?.layout !== current?.page?.layout);
         const resolved = page && updateLayout ? await automaticLayout(page, next.page?.layout, layoutResolver) : null;
         commitHistory?.();
+        if (pageChanged) {
+            placeholders.clear();
+        }
         if (page && updateLayout) {
             layoutOverride.value = undefined;
             cmsLayout.value = resolved;

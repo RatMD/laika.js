@@ -1,6 +1,9 @@
 LAIKA Package / Changelog
 =========================
 
+## Version 0.2.1 (Alpha)
+- Fix: Clear local placeholders after successful page changes to prevent duplicate headings.
+
 ## Version 0.2.0 (Alpha)
 - Info: Breaking change. Component metadata is optional. Declare lazy accessors with `lazy[]` on the server.
 - Update: `package.json` dependencies.

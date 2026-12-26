@@ -11,7 +11,8 @@ import type {
     OctoberRequestResult,
     Props,
 } from "../types";
-import { inject, reactive } from "vue";
+import { inject } from "vue";
+import { placeholders } from "../state";
 import { LAIKA_OCTOBER_KEY } from "../symbols";
 import { installLarajaxBridge } from "../larajax";
 
@@ -153,8 +154,6 @@ export function createOctober(
     router: LaikaRouter,
     applyPayload: (payload: Partial<LaikaPayload>, only: string[]) => Promise<void> | void,
 ): OctoberAPI {
-    const placeholders = reactive<Record<string, unknown>>({});
-
     /**
      * Get the Laika runtime or throw if it has not been initialised.
      * @returns 
@@ -488,8 +487,8 @@ export function createOctober(
         const runtime = requireRuntime();
         if (name in (runtime.payload?.page?.placeholders || {})) {
             return (runtime.payload?.page?.placeholders || {})[name];
-        } else if (name in placeholders) {
-            return placeholders[name];
+        } else if (placeholders.has(name)) {
+            return placeholders.get(name);
         } else {
             return defaultValue;
         }
@@ -502,7 +501,7 @@ export function createOctober(
      */
     function hasPlaceholder(name: string): boolean {
         const runtime = requireRuntime();
-        return name in (runtime.payload?.page?.placeholders || {}) || name in placeholders;
+        return name in (runtime.payload?.page?.placeholders || {}) || placeholders.has(name);
     }
 
     /**
@@ -512,7 +511,7 @@ export function createOctober(
      * @returns 
      */
     function setPlaceholder(name: string, value: unknown): undefined {
-        placeholders[name] = value;
+        placeholders.set(name, value);
     }
 
     /**

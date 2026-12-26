@@ -1,7 +1,7 @@
 {
     "name": "@rat.md/laika",
     "type": "module",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "The Vue3 frontend companion to RatMD.Laika, handling page resolution, layouts, navigation and AJAX integration with OctoberCMS.",
     "keywords": [
         "october",

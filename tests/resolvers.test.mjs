@@ -124,6 +124,8 @@ it('exposes the destination in Vue setup only after the page and layout resolve'
     });
 
     const router = app.runWithContext(() => useRouter());
+    const october = app.config.globalProperties.$october;
+    october.setPlaceholder('pageTitle', 'Blog');
     const response = (component, layout) => Response.json({ page: { component, layout, props: {} } });
     vi.stubGlobal('fetch', vi.fn()
         .mockResolvedValueOnce(response('Missing', 'Home'))
@@ -133,10 +135,16 @@ it('exposes the destination in Vue setup only after the page and layout resolve'
     try {
         await assert.rejects(router.get('/missing'), /Page unavailable/);
         await assert.rejects(router.get('/broken'), /Layout unavailable/);
+        assert.equal(october.placeholder('pageTitle'), 'Blog');
+        await laikaPlugin.swap({ page: { props: { count: 2 } } }, true, ['page.props']);
+        assert.equal(october.placeholder('pageTitle'), 'Blog');
         assert.equal(location.pathname, '/');
         assert.equal(history.pushState.mock.calls.length, 0);
         await router.get('/docs/first?q=vue#setup');
+        assert.equal(october.hasPlaceholder('pageTitle'), false);
+        october.setPlaceholder('pageTitle', 'First article');
         await router.get('/docs/second', { replace: true });
+        assert.equal(october.placeholder('pageTitle', 'Untitled'), 'Untitled');
         assert.deepEqual(seen, ['https://example.test/docs/first?q=vue#setup', 'https://example.test/docs/second']);
         assert.equal(history.pushState.mock.calls.length, 1);
     } finally {
