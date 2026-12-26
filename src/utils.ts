@@ -1,5 +1,5 @@
 /**
- *
+ * Return the default export if available, otherwise return the module itself.
  * @param mod
  * @returns
  */
@@ -8,7 +8,7 @@ export function unwrapModule<T>(mod: any): T {
 }
 
 /**
- *
+ * Extract the requested paths from the X-Laika-Only header.
  * @param header
  * @returns
  */
@@ -21,17 +21,17 @@ export function parseOnlyHeader(header: string | null): string[] {
 }
 
 /**
- *
+ * Read a nested value by following a dot-separated path.
  * @param obj
  * @param path
  * @returns
  */
 export function getByPath(obj: any, path: string): any {
-    return path.split('.').reduce((acc, key) => (acc == null ? undefined : acc[key]), obj);
+    return path.split('.').reduce((acc, key) => (acc != null && Object.prototype.hasOwnProperty.call(acc, key) ? acc[key] : undefined), obj);
 }
 
 /**
- *
+ * Update a nested value by copying only the branches along its path.
  * @param root
  * @param path
  * @param value

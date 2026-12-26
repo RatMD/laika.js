@@ -11,7 +11,7 @@ export interface FlashProps {
 
 export interface FlashSlots {
     /**
-     * 
+     * Render a flash message with its type and text.
      * @param props 
      */
     default(props: { type: FlashTypes, message: string }): VNodeChild;
@@ -45,7 +45,7 @@ export const Flash: DefineComponent<
     }>,
 
     /**
-     *
+     * Display flash messages from the current page.
      * @param props
      * @param param
      * @returns

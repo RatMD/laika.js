@@ -10,11 +10,12 @@ export interface CurrencyOptions {
 export interface OctoberComponent<ComponentProps extends Props = Props, ComponentOptions extends Props = Props> {
     component: string;
     alias: string;
-    class: string;
-    options: ComponentOptions;
+    class?: string;
+    options?: ComponentOptions;
     props: ComponentProps;
-    methods: string[];
-    vars: string[];
+    methods?: string[];
+    vars?: string[];
+    dataOnly?: boolean;
     html?: string;
 }
 

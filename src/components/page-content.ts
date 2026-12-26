@@ -8,7 +8,7 @@ export const PageContent: DefineComponent = defineComponent({
     name: "LaikaPageContent",
 
     /**
-     *
+     * Render the HTML content of the current page.
      * @param props
      * @returns
      */

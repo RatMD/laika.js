@@ -19,7 +19,7 @@ export default class Extractor {
     private files: Map<string, Set<string>>;
 
     /**
-     * 
+     * Initialise the translation key extractor with the supplied pattern.
      * @param pattern 
      */
     constructor(pattern: RegExp) {

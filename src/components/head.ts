@@ -53,7 +53,7 @@ export const Head: DefineComponent<
     }>,
 
     /**
-     *
+     * Keep the document head in sync with the current page.
      * @param props
      * @param param
      * @returns

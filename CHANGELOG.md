@@ -1,6 +1,13 @@
 LAIKA Package / Changelog
 =========================
 
+## Version 0.2.0 (Alpha)
+- Info: Breaking change. Component metadata is optional. Declare lazy accessors with `lazy[]` on the server.
+- Update: `package.json` dependencies.
+- Update: Apply confirmed `only` and `require` paths together. Replace whole lists and keep unrelated props.
+- Fix: Skip HTML requests for data-only components and components with a default slot.
+- Fix: Keep the current payload when the server declines every requested path.
+
 ## Version 0.1.4 (Alpha)
 - Add: Configure automatic Vue link handling with navigation.interceptLinks in createLaikaApp().
 - Add: Restore Back and Forward visits, scroll offsets, fragment targets and keyboard focus.
@@ -25,4 +32,4 @@ LAIKA Package / Changelog
 - Fix: Prevent unresolved October page links from crashing the application.
 
 ## Version 0.1.0 (Alpha)
-- Initial Release
+- Info: Initial release.

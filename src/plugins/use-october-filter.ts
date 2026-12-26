@@ -7,7 +7,7 @@ const valueCache = new Map<string, string>();
 const requestCache = new Map<string, Promise<string>>();
 
 /**
- * 
+ * Keep the filtered content in sync with the filter name and source.
  * @param name 
  * @param source 
  * @returns 
@@ -23,7 +23,7 @@ export function useOctoberFilter(
     let revision = 0;
 
     /**
-     * 
+     * Reuse cached content or fetch the latest filter result.
      */
     async function refresh(): Promise<void> {
         const currentRevision = ++revision;

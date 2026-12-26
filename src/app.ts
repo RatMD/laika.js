@@ -267,7 +267,7 @@ export const plugin: LaikaVuePlugin = {
     },
 
     /**
-     * 
+     * Reserve a hook for work before a navigation request.
      * @param request 
      */
     async onRouterBefore(request) {
@@ -275,7 +275,7 @@ export const plugin: LaikaVuePlugin = {
     },
 
     /**
-     * 
+     * Apply the navigation response or fall back to a full page load.
      * @param request 
      * @param response 
      */
@@ -294,15 +294,22 @@ export const plugin: LaikaVuePlugin = {
         }
 
         const only = parseOnlyHeader(
-            request.headers.get("X-Laika-Only") ?? response.headers.get("X-Laika-Only"),
+            response.headers.get("X-Laika-Only") ?? request.headers.get("X-Laika-Only"),
         );
         const data = (await response.json()) as LaikaPayload;
+
+        // An empty selection means the server declined every requested field.
+        if (!only.length && response.headers.has("X-Laika-Only")) {
+            commitHistory?.();
+            return;
+        }
+        
         const preserveState = request.headers.get("X-Laika-Preserve-State") === "1";
         await this.swap(data, preserveState, only, commitHistory);
     },
 
     /**
-     * 
+     * Reserve a hook for handling failed navigation requests.
      * @param request 
      * @param response 
      */
@@ -442,13 +449,13 @@ export const plugin: LaikaVuePlugin = {
         let out: any = { ...(current as any) };
 
         for (const path of only) {
-            if (!path) {
+            if (!path || path.split(".").some(key => ["__proto__", "prototype", "constructor"].includes(key))) {
                 continue;
             }
 
             // If the server returned a top-level replacement, accept it
             if (!path.includes('.')) {
-                if (path in (next as any)) {
+                if (Object.prototype.hasOwnProperty.call(next, path)) {
                     out[path] = (next as any)[path];
                 }
                 continue;

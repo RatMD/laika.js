@@ -10,7 +10,7 @@ import { LAIKA_ROUTER_KEY } from "../symbols";
  */
 export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: LaikaRouterHooks): LaikaRouter {
     /**
-     * 
+     * Get the Laika runtime or throw if it has not been initialised.
      * @returns 
      */
     function requireRuntime(): LaikaRuntime {
@@ -75,7 +75,7 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
     }
 
     /**
-     * 
+     * Send a request without running the navigation hooks.
      * @param url 
      * @param options 
      */
@@ -89,7 +89,7 @@ export function createRouter(getRuntime: () => LaikaRuntime | undefined, hooks: 
     }
 
     /**
-     * 
+     * Run the navigation hooks around a request.
      * @param url 
      * @param options 
      */

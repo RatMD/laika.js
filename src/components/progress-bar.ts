@@ -8,7 +8,7 @@ export const ProgressBar: DefineComponent = defineComponent({
     name: "LaikaProgressBar",
 
     /**
-     *
+     * Display the progress bar while a request is active.
      * @param props
      * @returns
      */

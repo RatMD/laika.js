@@ -81,8 +81,8 @@ export function useComponent(alias: string): OctoberComponentHandle {
     async function load(keys: string | string[]): Promise<any> {
         const list = Array.isArray(keys) ? keys : [keys];
         const missing = list.filter(key => !loaded(key));
-        if (!missing.length) {
-            return;
+        if (!missing.length || current.value?.dataOnly) {
+            return Array.isArray(keys) ? current.value?.props : get(keys);
         }
 
         const only = missing.map(key => `components.${alias}.props.${key}`);
@@ -102,9 +102,13 @@ export function useComponent(alias: string): OctoberComponentHandle {
 
     /**
      * Lazy-load the component's native October-rendered markup.
+     * @returns 
      */
     async function loadHtml(): Promise<string> {
-        if (current.value?.html !== undefined) {
+        if (!current.value || current.value.dataOnly) {
+            return "";
+        }
+        if (current.value.html !== undefined) {
             return current.value.html;
         }
 

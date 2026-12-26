@@ -28,7 +28,7 @@ export function installLarajaxBridge(nextRequester: LarajaxRequester): void {
 }
 
 /**
- * 
+ * Dispatch a cancellable event that bubbles up the DOM.
  * @param element 
  * @param name 
  * @param detail 
@@ -43,7 +43,7 @@ function dispatch(element: HTMLElement, name: string, detail: unknown): boolean 
 }
 
 /**
- * 
+ * Collect form values and group repeated fields into arrays.
  * @param form 
  * @returns 
  */
@@ -68,7 +68,7 @@ function collectFormData(form: HTMLFormElement): Record<string, unknown> {
 }
 
 /**
- * 
+ * Parse the request data supplied by an HTML attribute.
  * @param value 
  * @returns 
  */
@@ -98,7 +98,7 @@ function parseRequestData(value: string | null): Record<string, unknown> {
 }
 
 /**
- * 
+ * Map partial names to their target selectors.
  * @param value 
  * @returns 
  */
@@ -123,7 +123,7 @@ function parsePartialTargets(value: string | null): PartialTargets {
 }
 
 /**
- * 
+ * Update the element’s loading state during a request.
  * @param element 
  * @param loading 
  */
@@ -137,7 +137,7 @@ function setLoading(element: HTMLElement, loading: boolean): void {
 }
 
 /**
- * 
+ * Insert the returned partials into their target elements.
  * @param result 
  * @param targets 
  */
@@ -155,7 +155,7 @@ function updatePartialTargets(result: OctoberRequestResult, targets: PartialTarg
 }
 
 /**
- * 
+ * Run an October AJAX handler and update the requested partials.
  * @param element 
  * @param form 
  * @returns 
@@ -200,7 +200,7 @@ async function runRequest(element: HTMLElement, form?: HTMLFormElement): Promise
 }
 
 /**
- * 
+ * Submit forms marked for October AJAX handling.
  * @param event 
  * @returns 
  */
@@ -216,7 +216,7 @@ function handleSubmit(event: SubmitEvent): void {
 }
 
 /**
- * 
+ * Handle clicks on elements that declare an AJAX request.
  * @param event 
  * @returns 
  */

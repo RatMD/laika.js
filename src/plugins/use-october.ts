@@ -81,7 +81,7 @@ function collectAjaxFlash(ajax: Record<string, any>): FlashObject {
 }
 
 /**
- * 
+ * Join a path to the base URL while preserving absolute URLs.
  * @param base 
  * @param path 
  * @returns 
@@ -100,7 +100,7 @@ function joinUrl(base: string, path: string): string {
 }
 
 /**
- * 
+ * Encode the supplied parameters as a query string.
  * @param params 
  * @returns 
  */
@@ -117,7 +117,7 @@ function encodeQuery(params: Record<string, any>) {
 }
 
 /**
- * 
+ * Replace route placeholders with encoded parameter values.
  * @param pattern 
  * @param params 
  * @returns 
@@ -156,7 +156,7 @@ export function createOctober(
     const placeholders = reactive<Record<string, unknown>>({});
 
     /**
-     * 
+     * Get the Laika runtime or throw if it has not been initialised.
      * @returns 
      */
     function requireRuntime(): LaikaRuntime {
@@ -168,7 +168,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Read the October CMS configuration from the active runtime.
      * @returns 
      */
     function boot(): OctoberPayload {
@@ -270,7 +270,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Build the public URL for a file in the media library.
      * @param file 
      * @returns 
      */
@@ -283,7 +283,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Build a URL for October’s image resizer.
      * @param input 
      * @param width 
      * @param height 
@@ -337,7 +337,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Look up a translation in the current locale or its fallback.
      * @internal Used for custom Laravel-alike translation system
      * @param key 
      * @returns 
@@ -360,7 +360,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Substitute placeholder values in a translation.
      * @internal Used for custom Laravel-alike translation system
      * @param string 
      * @param replacements 
@@ -394,7 +394,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Select the translation that matches the given count.
      * @internal Used for custom Laravel-alike translation system
      * @param raw 
      * @param n 
@@ -479,7 +479,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Read a page or local placeholder, falling back to the default value.
      * @param name 
      * @param defaultValue 
      * @returns 
@@ -496,7 +496,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Check whether a page or local placeholder exists.
      * @param name 
      * @returns 
      */
@@ -506,7 +506,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Store a local placeholder value.
      * @param name 
      * @param value 
      * @returns 
@@ -693,7 +693,7 @@ export function createOctober(
     }
 
     /**
-     * 
+     * Send a filter request to October CMS and read the result.
      * @internal Used for lazy-loading content
      * @param filter 
      * @param payload 
@@ -720,6 +720,7 @@ export function createOctober(
     }
 
     /**
+     * Apply the selected Markdown filter to the supplied content.
      * @param name 
      * @param content 
      * @returns 

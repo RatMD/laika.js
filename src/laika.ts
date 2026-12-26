@@ -7,7 +7,7 @@ import { unwrapModule } from "./utils";
 import { App, plugin } from "./app";
 
 /**
- *
+ * Read the initial Laika payload from the document head.
  * @param selector
  * @returns
  */

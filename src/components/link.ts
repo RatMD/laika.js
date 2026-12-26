@@ -100,7 +100,7 @@ export const Link = defineComponent({
     }>,
 
     /**
-     *
+     * Resolve the link destination and handle Laika navigation.
      * @param props
      * @param param
      * @returns

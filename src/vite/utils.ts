@@ -22,7 +22,7 @@ export function merge<T, S = Partial<T>>(target: T, source: Partial<S>): T {
 }
 
 /**
- * 
+ * Calculate the hexadecimal MD5 digest of the input.
  * @param input 
  * @returns 
  */

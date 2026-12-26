@@ -5,8 +5,6 @@ import { createLaikaApp, laikaPlugin, resolveLayouts, resolvePages, useLaika, us
 
 afterEach(() => vi.unstubAllGlobals());
 
-// Exercise the public package as a theme would. Run from the package root:
-// npm test
 const Home = { name: 'Home' };
 const Account = { name: 'Account' };
 
@@ -110,7 +108,12 @@ it('exposes the destination in Vue setup only after the page and layout resolve'
         },
         resolveLayout: async name => {
             if (name === 'Broken') throw new Error('Layout unavailable');
-            return { render() { return this.$slots.default(); } };
+            return {
+                props: { count: Number },
+                render() {
+                    return this.$slots.default();
+                },
+            };
         },
         setup({ App, props, plugin }) {
             const app = renderer.createApp({ render: () => h(App, props) });
@@ -266,4 +269,30 @@ describe('Layout changes and navigation', () => {
         assert.equal(root().children.default().type, Index);
         assert.equal(runtime.payload.page.component, 'Index');
     });
+});
+
+it('uses server patch paths for mixed only and require requests and replaces lists atomically', async () => {
+    const { runtime } = await createFixture();
+    await laikaPlugin.swap({ page: runtime.payload.page, shared: { keep: true, count: 3 },
+        components: { blog: { props: { posts: [1, 2, 3], filter: 'mars' } } } });
+    for (const posts of [[4], []]) {
+        const response = Response.json({ components: { blog: { props: { posts } } }, shared: { count: posts.length } },
+            { headers: { 'X-Laika-Only': 'components.blog.props.posts,shared.count' } });
+        await laikaPlugin.onRouterSuccess(new Request('https://example.test/', {
+            headers: { 'X-Laika-Only': 'components.blog.props.posts', 'X-Laika-Require': 'shared.count' },
+        }), response);
+        assert.deepEqual(runtime.payload.components.blog.props, { posts, filter: 'mars' });
+        assert.deepEqual(runtime.payload.shared, { keep: true, count: posts.length });
+    }
+});
+
+it('preserves current state for denied requests and accepts explicit nulls', async () => {
+    const { runtime } = await createFixture();
+    const before = runtime.payload;
+    await laikaPlugin.onRouterSuccess(new Request('https://example.test/'), Response.json({}, { headers: { 'X-Laika-Only': '' } }));
+    assert.equal(runtime.payload, before);
+    const input = { shared: { old: 1, keep: 2 } };
+    const output = laikaPlugin.patch(input, { shared: { old: null } }, ['shared.old', 'shared.keep']);
+    assert.deepEqual(output.shared, { old: null, keep: 2 });
+    assert.equal(input.shared.old, 1);
 });

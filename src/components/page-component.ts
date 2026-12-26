@@ -12,7 +12,7 @@ export interface PageComponentProps {
 
 export interface PageComponentSlots {
     /**
-     * 
+     * Render the October CMS component passed to the slot.
      * @param props 
      */
     default(props: OctoberComponent): VNodeChild;
@@ -42,11 +42,11 @@ export const PageComponent: DefineComponent<
      * Component Slots
      */
     slots: Object as SlotsType<{
-        default: (props: OctoberComponent) => VNodeChild,
+        default?: (props: OctoberComponent) => VNodeChild,
     }>,
 
     /**
-     *
+     * Display a CMS component using its slot or server-rendered HTML.
      * @param props
      * @returns
      */
@@ -58,7 +58,7 @@ export const PageComponent: DefineComponent<
         watch(
             () => payload.components.value?.[props.name],
             async (componentData) => {
-                if (!componentData || componentData.html !== undefined || loadingHtml.value) {
+                if (slots.default || !componentData || componentData.dataOnly || componentData.html !== undefined || loadingHtml.value) {
                     return;
                 }
 

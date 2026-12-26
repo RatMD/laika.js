@@ -26,7 +26,7 @@ export const OctoberFilter = defineComponent({
     },
 
     /**
-     * 
+     * Render the result of an October CMS filter.
      * @param props 
      * @param params
      * @returns 
