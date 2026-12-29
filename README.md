@@ -1,46 +1,50 @@
-[![LAIKA Logo](https://raw.githubusercontent.com/RatMD/laika.js/0.2.0/.github/logo.png)](https://laika.works)
+[![LAIKA Logo][https://raw.githubusercontent.com/RatMD/laika.js/master/.github/logo.png]](https://laika.works)
 
 @rat.md/laika - A Vue3 Bridge for OctoberCMS
 ============================================
 
-laika.js connects your Vue 3 theme to October CMS through [RatMD.Laika](https://github.com/RatMD/laika-plugin).
-The plugin prepares the page data on the server. In the browser, laika.js mounts Vue, passes the
-data to your components and handles navigation between pages.
+**Laika** lets you pair the power of OctoberCMS with the ease of Vue 3. Inspired by Inertia, Laika
+brings your two favourites together without the headache of managing two routers.
 
-Visit [laika.works](laika.works) for more details.
+Next stop, the Moon! ... Or visit [laika.works](https://laika.works/) first for more details.
 
-- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (OctoberCMS Plugin) 
-- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) 
-- [RatMD.Laika](https://github.com/RatMD/laika-theme) (OctoberCMS Demo Template) 
+You're currently looking at **@rat.md/laika**, which connects your Vue theme to October CMS. Its 
+Vite plugin removes server-side blocks before Vue compiles your files. In the browser, laika.js 
+loads the page and layout chosen by October and updates them as visitors follow links.
+
+- [RatMD.Laika](https://github.com/RatMD/laika-plugin) (October CMS plugin)
+- [@rat.md/laika](https://github.com/RatMD/laika.js) (TypeScript library) **← You’re here**
+- [RatMD.Laika](https://github.com/RatMD/laika-theme) (October CMS demo theme)
 
 > [!CAUTION]
-> The Laika project is still experimental. Check for breaking changes before upgrading.
+> The Laika project is still experimental. Check the
+> [upgrade guides](https://laika.works/docs/upgrade-guides) for breaking changes before updating.
 
 ## Features
 
 - Mount your **Vue application** with the page data supplied by October CMS.
 - Resolve **pages and layouts** from Vite glob imports.
 - Navigate with **`<Link>`** or opt into automatic Vue links with `navigation.interceptLinks`.
-- Restore **history, scroll and focus** on Back and Forward. See [navigation options](https://laika.works/docs/frontend/runtime/router).
+- Restore **history, scroll and focus** on Back and Forward.
 - Read **reactive page and site data** with `usePage()` and `useSite()`.
 - Use the **Vite plugin** to extract translation keys and strip server-side blocks from Vue files.
 
 ## Requirements
 
-- Vue 3.5+
-- October CMS 4.2+ (Recommended: 4.4+), using PHP 8.4+ with RatMD.Laika.
-- Development: node.js 24+, with npm, vite and `@vitejs/plugin-vue`.
+- Vue `^3.5.0` for `@rat.md/laika` 0.2.2
+- PHP 8.4+ and October CMS 4.0+ (4.4+ recommended) with RatMD.Laika 0.2.1.
+- For theme development, use Node.js 24+ with npm, Vite and `@vitejs/plugin-vue`.
 
 ## Installation
 
-Install [RatMD.Laika](https://github.com/RatMD/laika-plugin#installation) in your October CMS project.
+Install [RatMD.Laika](https://github.com/RatMD/laika-plugin#installation) in October CMS.
 From your theme directory, install the published npm package and Vue:
 
 ```sh
-npm install @rat.md/laika vue@^3.5
+npm install "vue@^3.5.0" "@rat.md/laika@^0.2.2"
 ```
 
-If you are starting from scratch, follow [Create your first theme](https://laika.works/docs/first-theme)
+Starting from scratch? Follow [Create your first theme](https://laika.works/docs/first-theme)
 to configure Vite's entry point, asset paths and manifest.
 
 ## Usage
@@ -54,7 +58,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
-        laika(), 
+        laika(),
         vue()
     ],
 });
@@ -78,13 +82,14 @@ createLaikaApp({
 });
 ```
 
-Set `layout = "Home.vue"` in a page's `<october>` block. Laika renders the page in the
-default slot of `layouts/Home.vue`. Use `defineOptions({ layout: false })` to skip it.
+Set `layout = "Home.vue"` in a page's `<october>` block. Laika renders the page in the default slot 
+of `layouts/Home.vue`. Use `defineOptions({ layout: false })` to skip it.
 
 ## Documentation
 
-See [Getting started with laika.js](https://laika.works/docs/frontend/getting-started)
-and [Vue layouts](https://laika.works/docs/backend/templating/layouts).
+See [Getting started with laika.js](https://laika.works/docs/frontend/getting-started),
+[Vue layouts](https://laika.works/docs/backend/templating/layouts) and the
+[API overview](https://laika.works/docs/api).
 
 ## Testing
 
@@ -96,8 +101,8 @@ npm run type-check
 npm test
 ```
 
-`npm test` builds the package with Vite, then runs Vitest against the public entry points.
-Use `npm run watch` to rebuild the library as you edit it.
+`npm test` builds the package with Vite, then runs Vitest against the public entry points. Use 
+`npm run watch` to rebuild the library as you edit it.
 
 ## Copyright & License
 
