@@ -1,6 +1,10 @@
 LAIKA Package / Changelog
 =========================
 
+## Version 0.2.2 (Alpha)
+- Add: Share head keys across Vue and server tags and restore server values when overrides disappear.
+- Update: Strip server-side Twig head blocks from Vue builds.
+
 ## Version 0.2.1 (Alpha)
 - Fix: Clear local placeholders after successful page changes to prevent duplicate headings.
 

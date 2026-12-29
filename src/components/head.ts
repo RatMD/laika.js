@@ -5,9 +5,11 @@ import {
     defineComponent,
     h,
     Teleport,
+    onBeforeUnmount,
     ref,
     watch,
 } from "vue";
+import { createHeadLayer } from "../head";
 import { usePayload } from "../app";
 
 export interface HeadProps {
@@ -59,6 +61,8 @@ export const Head: DefineComponent<
      * @returns
      */
     setup(props, { slots }) {
+        const layer = createHeadLayer();
+        onBeforeUnmount(layer.dispose);
         const payload = usePayload();
         const revision = ref<number>(0);
         const getUniqueKey = () => {
@@ -78,7 +82,7 @@ export const Head: DefineComponent<
             } else {
                 return h(
                     Teleport,
-                    { to: "head", key: `${String(getUniqueKey())}:${revision.value}` },
+                    { to: layer.target, key: `${String(getUniqueKey())}:${revision.value}` },
                     children as any
                 );
             }

@@ -86,8 +86,9 @@ export default function laikaPlugin(userConfig: LaikaVitePartialConfig = {}): Pl
 
             if (config.stripOctober && id.endsWith('.vue')) {
                 const pattern = /<(october|php)\b[^>]*>[\s\S]*?<\/\1>/gi;
-                if (pattern.test(code)) {
-                    const stripped = code.replace(pattern, '');
+                const twigHead = /<head\s+lang\s*=\s*["']twig["']\s*>[\s\S]*?<\/head\s*>/g;
+                if (pattern.test(code) || twigHead.test(code)) {
+                    const stripped = code.replace(pattern, '').replace(twigHead, '');
                     return { code: stripped, map: null };
                 }
             }

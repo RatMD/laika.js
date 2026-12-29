@@ -1,3 +1,4 @@
+import { updateHead } from "./head";
 import type {
     ComponentsFacade,
     LaikaAppComponent,
@@ -376,66 +377,9 @@ export const plugin: LaikaVuePlugin = {
                 document.body.dataset.page = nextPage;
             }
             
-            // Parse new tags
-            const newTags = { ...(nextPayload.page.head ?? {}) };
-            const newNodes = new Map<string, Element>();
-
-            const temp = document.createElement("head");
-            for (const [id, html] of Object.entries(newTags)) {
-                temp.innerHTML = html.trim();
-                const el = temp.firstElementChild;
-                if (!el) {
-                    continue;
-                }
-
-                el.setAttribute("data-laika-id", id);
-                temp.removeChild(el);
-
-                newNodes.set(id, el);
-            }
-
-            // Iterate existing <head> Tags
-            const usedIds = new Set<string>();
-            const oldTags = document.head.querySelectorAll<HTMLElement>('[data-laika-id]');
-            for (const el of nextPayload.page.head ? Array.from(oldTags) : []) {
-                const id = el.getAttribute("data-laika-id");
-                if (!id) {
-                    continue;
-                }
-
-                const newEl = newNodes.get(id);
-                if (!newEl) {
-                    el.remove();
-                    continue;
-                }
-
-                usedIds.add(id);
-                if (el.outerHTML === newEl.outerHTML) {
-                    continue;
-                }
-
-                document.head.replaceChild(newEl, el);
-            }
-
-            // Append new tags
-            const childs = document.head.querySelectorAll<HTMLElement>('[data-laika-id]');
-            const last = childs.length > 0 ? childs[childs.length-1]?.nextElementSibling : null;
-            for (const [id, el] of nextPayload.page.head ? newNodes : []) {
-                if (!usedIds.has(id)) {
-                    if (last) {
-                        document.head.insertBefore(el, last);
-                    } else {
-                        document.head.appendChild(el);
-                    }
-                }
-            }
-        }
-
-        // Set Document Title
-        if ('page' in nextPayload && 'title' in nextPayload.page) {
-            const title = payload.value?.page?.title;
-            if (title) {
-                document.title = (runtime.title ?? ((x) => x))(title) || 'Laika Unknown Title';
+            const title = nextPayload.page.title;
+            if (nextPayload.page.head || title !== undefined) {
+                updateHead(nextPayload.page.head, title === undefined ? undefined : (runtime.title?.(title) ?? title));
             }
         }
 
